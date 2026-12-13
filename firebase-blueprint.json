@@ -1,0 +1,689 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Core non-PII account metadata, streak progress, and monthly budget target for a Saku user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "avatarInitial": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "longestStreak": {
+          "type": "number"
+        },
+        "streakDays": {
+          "type": "number"
+        },
+        "lastStreakDateYMD": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$"
+        },
+        "monthlyBudget": {
+          "type": "number"
+        },
+        "pinnedBadges": {
+          "type": "array",
+          "description": "Up to 3 badge IDs pinned to the profile."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "avatarInitial",
+        "longestStreak",
+        "streakDays",
+        "lastStreakDateYMD",
+        "monthlyBudget",
+        "pinnedBadges",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Owner-only PII (email), app settings, and per-category budget limits.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "settings": {
+          "type": "object"
+        },
+        "categoryBudgets": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "email",
+        "settings",
+        "categoryBudgets",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WalletRecord": {
+      "title": "WalletRecord",
+      "description": "A personal bank, e-wallet, cash, or card account belonging to a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "shortName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "type": {
+          "type": "string",
+          "enum": ["bank", "ewallet", "cash", "card", "credit"]
+        },
+        "balance": {
+          "type": "number"
+        },
+        "accentColor": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "cardGradient": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "textColor": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "emoji": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "monthlyIn": {
+          "type": "number"
+        },
+        "monthlyOut": {
+          "type": "number"
+        },
+        "cardNumberLast4": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "cardDesign": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "cardCustom": {
+          "type": "object"
+        },
+        "creditLimit": {
+          "type": "number",
+          "description": "Optional credit card limit in base currency (IDR)."
+        },
+        "statementDay": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31,
+          "description": "Day of month when the credit card billing statement closes."
+        },
+        "dueDay": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31,
+          "description": "Day of month when the credit card bill payment is due."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "name",
+        "shortName",
+        "type",
+        "balance",
+        "accentColor",
+        "cardGradient",
+        "textColor",
+        "emoji",
+        "monthlyIn",
+        "monthlyOut",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TransactionRecord": {
+      "title": "TransactionRecord",
+      "description": "A user financial transaction (expense, income, or wallet transfer).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "amount": {
+          "type": "number"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["expense", "income", "transfer"]
+        },
+        "categoryId": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "categoryLabel": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "categoryEmoji": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "walletId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "walletName": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "walletColor": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "toWalletId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "toWalletName": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "dateISO": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "includeInReport": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "title",
+        "amount",
+        "type",
+        "categoryId",
+        "categoryLabel",
+        "categoryEmoji",
+        "walletId",
+        "walletName",
+        "walletColor",
+        "dateISO",
+        "includeInReport",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RecurringRecord": {
+      "title": "RecurringRecord",
+      "description": "A recurring bill, installment, or salary schedule owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "amount": {
+          "type": "number"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["expense", "income"]
+        },
+        "cycle": {
+          "type": "string",
+          "enum": ["Bulanan", "Akhir Bulan", "Mingguan", "Tahunan"]
+        },
+        "nextDueDateISO": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "categoryId": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "walletId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "emoji": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "autoLog": {
+          "type": "boolean"
+        },
+        "cardColor": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "kindTag": {
+          "type": "string",
+          "enum": ["rutin", "cicilan", "pinjaman"]
+        },
+        "totalInstallments": {
+          "type": "number"
+        },
+        "paidInstallments": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "historyDates": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "title",
+        "amount",
+        "type",
+        "cycle",
+        "nextDueDateISO",
+        "categoryId",
+        "walletId",
+        "emoji",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavingsGoalRecord": {
+      "title": "SavingsGoalRecord",
+      "description": "A user savings goal / target tabungan.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "emoji": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "targetAmount": {
+          "type": "number"
+        },
+        "currentAmount": {
+          "type": "number"
+        },
+        "deadlineLabel": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "accentColor": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "title",
+        "emoji",
+        "targetAmount",
+        "currentAmount",
+        "deadlineLabel",
+        "accentColor",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DebtRecordDoc": {
+      "title": "DebtRecordDoc",
+      "description": "A hutang or piutang record owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "person": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["hutang", "piutang"]
+        },
+        "amount": {
+          "type": "number"
+        },
+        "dueDateLabel": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "isSettled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "person",
+        "kind",
+        "amount",
+        "dueDateLabel",
+        "isSettled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AssetRecord": {
+      "title": "AssetRecord",
+      "description": "A user-owned physical or financial asset item.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["gold", "investment", "deposit", "property", "vehicle", "crypto", "collectible"]
+        },
+        "emoji": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "purchaseValue": {
+          "type": "number"
+        },
+        "currentValue": {
+          "type": "number"
+        },
+        "acquiredDateISO": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "quantityLabel": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "name",
+        "category",
+        "emoji",
+        "purchaseValue",
+        "currentValue",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ShortcutRecord": {
+      "title": "ShortcutRecord",
+      "description": "A quick action shortcut displayed on the user Home screen.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "emoji": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "preset": {
+          "type": "object"
+        },
+        "isCustom": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "label",
+        "emoji",
+        "action",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Per-user non-PII account root document storing display name, streak metadata, and monthly budget."
+    },
+    "/users/{userId}/private/profile": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Strictly owner-only PII (email), app preferences, and category budgets."
+    },
+    "/users/{userId}/wallets/{walletId}": {
+      "schema": { "$ref": "#/entities/WalletRecord" },
+      "description": "Wallets owned by the authenticated user."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/TransactionRecord" },
+      "description": "Transactions owned by the authenticated user."
+    },
+    "/users/{userId}/recurring/{itemId}": {
+      "schema": { "$ref": "#/entities/RecurringRecord" },
+      "description": "Recurring bills and schedules owned by the authenticated user."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/SavingsGoalRecord" },
+      "description": "Savings goals owned by the authenticated user."
+    },
+    "/users/{userId}/debts/{debtId}": {
+      "schema": { "$ref": "#/entities/DebtRecordDoc" },
+      "description": "Debt and receivable records owned by the authenticated user."
+    },
+    "/users/{userId}/assets/{assetId}": {
+      "schema": { "$ref": "#/entities/AssetRecord" },
+      "description": "Asset portfolio entries owned by the authenticated user."
+    },
+    "/users/{userId}/shortcuts/{shortcutId}": {
+      "schema": { "$ref": "#/entities/ShortcutRecord" },
+      "description": "Pinned home shortcuts owned by the authenticated user."
+    }
+  }
+}

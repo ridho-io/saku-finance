@@ -1,0 +1,298 @@
+/**
+ * Copyright 2018 Google Inc. All Rights Reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// If the loader is already loaded, just stop.
+if (!self.define) {
+  let registry = {};
+
+  // Used for `eval` and `importScripts` where we can't get script URL by other means.
+  // In both cases, it's safe to use a global var because those functions are synchronous.
+  let nextDefineUri;
+
+  const singleRequire = (uri, parentUri) => {
+    uri = new URL(uri + ".js", parentUri).href;
+    return registry[uri] || (
+      
+        new Promise(resolve => {
+          if ("document" in self) {
+            const script = document.createElement("script");
+            script.src = uri;
+            script.onload = resolve;
+            document.head.appendChild(script);
+          } else {
+            nextDefineUri = uri;
+            importScripts(uri);
+            resolve();
+          }
+        })
+      
+      .then(() => {
+        let promise = registry[uri];
+        if (!promise) {
+          throw new Error(`Module ${uri} didn’t register its module`);
+        }
+        return promise;
+      })
+    );
+  };
+
+  self.define = (depsNames, factory) => {
+    const uri = nextDefineUri || ("document" in self ? document.currentScript.src : "") || location.href;
+    if (registry[uri]) {
+      // Module is already loading or loaded.
+      return;
+    }
+    let exports = {};
+    const require = depUri => singleRequire(depUri, uri);
+    const specialDeps = {
+      module: { uri },
+      exports,
+      require
+    };
+    registry[uri] = Promise.all(depsNames.map(
+      depName => specialDeps[depName] || require(depName)
+    )).then(deps => {
+      factory(...deps);
+      return exports;
+    });
+  };
+}
+define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
+
+  self.skipWaiting();
+  workbox.clientsClaim();
+  /**
+   * The precacheAndRoute() method efficiently caches and responds to
+   * requests for URLs in the manifest.
+   * See https://goo.gl/S9QRab
+   */
+  workbox.precacheAndRoute([{
+    "url": "saku-logo.png",
+    "revision": "80e373a015671271d776becd2c563c1d"
+  }, {
+    "url": "registerSW.js",
+    "revision": "1872c500de691dce40960bb85481de07"
+  }, {
+    "url": "pwa-maskable-512x512.png",
+    "revision": "2c83c4e9229a87cbfb57da08b87b1168"
+  }, {
+    "url": "pwa-512x512.png",
+    "revision": "174b19768fe525869e51b9f8644e8013"
+  }, {
+    "url": "pwa-192x192.png",
+    "revision": "ebbed41c6a9e3937d47b9355c7ecd67b"
+  }, {
+    "url": "index.html",
+    "revision": "8dd8cb8169700d59d544f39955a56e6d"
+  }, {
+    "url": "icon.svg",
+    "revision": "420b09b02b6acfd74c61b7a66cdcc33b"
+  }, {
+    "url": "apple-touch-icon.png",
+    "revision": "72df1f615c4cfa2322b69cff81889aff"
+  }, {
+    "url": "assets/widgets-D-ztcKel.js",
+    "revision": null
+  }, {
+    "url": "assets/vendor-react-jqouxtDX.js",
+    "revision": null
+  }, {
+    "url": "assets/vendor-motion-D2q3mahZ.js",
+    "revision": null
+  }, {
+    "url": "assets/vendor-icons-wV0a6eit.js",
+    "revision": null
+  }, {
+    "url": "assets/vendor-firebase-BTyfhxTJ.js",
+    "revision": null
+  }, {
+    "url": "assets/vendor-capacitor-PuhjQ9Dr.js",
+    "revision": null
+  }, {
+    "url": "assets/rolldown-runtime-DoHqwKmD.js",
+    "revision": null
+  }, {
+    "url": "assets/reportExport-DQkZc0vy.js",
+    "revision": null
+  }, {
+    "url": "assets/recurringReminders-OMrFFsUU.js",
+    "revision": null
+  }, {
+    "url": "assets/mockFinance-CPiB3mR8.js",
+    "revision": null
+  }, {
+    "url": "assets/index-DYi2p_XS.js",
+    "revision": null
+  }, {
+    "url": "assets/index-CblhMUuF.css",
+    "revision": null
+  }, {
+    "url": "assets/formatters-B3Rl5Uuj.js",
+    "revision": null
+  }, {
+    "url": "assets/featureInsights-DrX8Q9Mu.js",
+    "revision": null
+  }, {
+    "url": "assets/datePicker-BFltU7y8.js",
+    "revision": null
+  }, {
+    "url": "assets/WidgetsModal-BBhM6rUX.js",
+    "revision": null
+  }, {
+    "url": "assets/WalletFormModal-_Be8Mja-.js",
+    "revision": null
+  }, {
+    "url": "assets/TransactionFormModal-Ckxq1zN-.js",
+    "revision": null
+  }, {
+    "url": "assets/TransactionDetailModal-vkF7qGdk.js",
+    "revision": null
+  }, {
+    "url": "assets/TargetsView-Byik5SQH.js",
+    "revision": null
+  }, {
+    "url": "assets/SubscriptionsView-Cy4BaH_7.js",
+    "revision": null
+  }, {
+    "url": "assets/StreakModal-DpCgpKkt.js",
+    "revision": null
+  }, {
+    "url": "assets/SplitBillModal-CISBNw3-.js",
+    "revision": null
+  }, {
+    "url": "assets/ShortcutManagerModal-CrWzqOOT.js",
+    "revision": null
+  }, {
+    "url": "assets/ShareReportModal-eQD6nzjm.js",
+    "revision": null
+  }, {
+    "url": "assets/SettingsView-BFm6gwT8.js",
+    "revision": null
+  }, {
+    "url": "assets/SettingsFullModalShell-a3DbFJVM.js",
+    "revision": null
+  }, {
+    "url": "assets/SavvyChatModal-BrxG67bJ.js",
+    "revision": null
+  }, {
+    "url": "assets/ProfileView-CaHJBoSn.js",
+    "revision": null
+  }, {
+    "url": "assets/PixelDragonMascot-DebQ_d9y.js",
+    "revision": null
+  }, {
+    "url": "assets/PatternPad-B3BtKT-u.js",
+    "revision": null
+  }, {
+    "url": "assets/OnboardingScreen-BNVNAiuA.js",
+    "revision": null
+  }, {
+    "url": "assets/NotificationsInboxModal-BvXVvYgW.js",
+    "revision": null
+  }, {
+    "url": "assets/NotificationSettingsModal-D3fPLYXn.js",
+    "revision": null
+  }, {
+    "url": "assets/NotificationCaptureModal-CB0b1MSR.js",
+    "revision": null
+  }, {
+    "url": "assets/MoreView-BV2qskTS.js",
+    "revision": null
+  }, {
+    "url": "assets/MoreFeatureFrame--GeauKnG.js",
+    "revision": null
+  }, {
+    "url": "assets/LoginScreen-w5zVk2eR.js",
+    "revision": null
+  }, {
+    "url": "assets/EmptyAccountSetupModal-C8isq-85.js",
+    "revision": null
+  }, {
+    "url": "assets/EmoneyScanModal-BVJO0BqX.js",
+    "revision": null
+  }, {
+    "url": "assets/DebtsView-yJsZgsmS.js",
+    "revision": null
+  }, {
+    "url": "assets/CardPhotoCropModal-C26FhV4S.js",
+    "revision": null
+  }, {
+    "url": "assets/CardDesignPickerModal-C3-2gjNG.js",
+    "revision": null
+  }, {
+    "url": "assets/CalendarView-B8nRDvhj.js",
+    "revision": null
+  }, {
+    "url": "assets/BudgetingView-o_QC3jyO.js",
+    "revision": null
+  }, {
+    "url": "assets/BottomSelectModal-CR-sY7VB.js",
+    "revision": null
+  }, {
+    "url": "assets/BiometricLockScreen-ByXvIEOn.js",
+    "revision": null
+  }, {
+    "url": "assets/AssetsView-CX_pjXTe.js",
+    "revision": null
+  }, {
+    "url": "assets/AnalyticsView-DdpW_AZk.js",
+    "revision": null
+  }, {
+    "url": "assets/AccountBindModal-BNFKFm37.js",
+    "revision": null
+  }, {
+    "url": "apple-touch-icon.png",
+    "revision": "72df1f615c4cfa2322b69cff81889aff"
+  }, {
+    "url": "icon.svg",
+    "revision": "420b09b02b6acfd74c61b7a66cdcc33b"
+  }, {
+    "url": "pwa-192x192.png",
+    "revision": "ebbed41c6a9e3937d47b9355c7ecd67b"
+  }, {
+    "url": "pwa-512x512.png",
+    "revision": "174b19768fe525869e51b9f8644e8013"
+  }, {
+    "url": "pwa-maskable-512x512.png",
+    "revision": "2c83c4e9229a87cbfb57da08b87b1168"
+  }, {
+    "url": "saku-logo.png",
+    "revision": "80e373a015671271d776becd2c563c1d"
+  }, {
+    "url": "manifest.webmanifest",
+    "revision": "c6c6cda7d7d5107cdd618d5363ba572c"
+  }], {});
+  workbox.cleanupOutdatedCaches();
+  workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
+    denylist: [/^\/api\//]
+  }));
+  workbox.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i, new workbox.CacheFirst({
+    "cacheName": "google-fonts-cache",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 10,
+      maxAgeSeconds: 31536000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+  workbox.registerRoute(/^https:\/\/fonts\.gstatic\.com\/.*/i, new workbox.CacheFirst({
+    "cacheName": "gstatic-fonts-cache",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 10,
+      maxAgeSeconds: 31536000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+
+}));

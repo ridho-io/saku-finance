@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Saku</string>
+    <string name="title_activity_main">Saku</string>
+    <string name="package_name">com.saku.finance</string>
+    <string name="custom_url_scheme">saku</string>
+    <string name="saku_widget_name">Ringkasan Saku</string>
+    <string name="saku_widget_description">Pantau saldo utama, pengeluaran bulan ini, dan catat transaksi cepat dari layar beranda.</string>
+    <string name="saku_quick_tile_label">Catat Saku</string>
+</resources>

@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-saku-bg: #0E1109;
+  --color-saku-surface: #1A1D14;
+  --color-saku-surface-elevated: #23271B;
+  --color-saku-lime: #D2FC2B;
+  --color-saku-lime-hover: #C2EC1E;
+  --color-saku-coral: #F26D6D;
+  --color-saku-emerald: #16A34A;
+}
+
+:root {
+  --saku-accent-fg: #0E1109;
+  --saku-accent-light-ink: #4D6B00;
+  --saku-accent-rgb: 210, 252, 43;
+  --saku-radius-card: 24px;
+  --saku-radius-sheet: 30px;
+  --saku-radius-inner: 18px;
+  --saku-radius-control: 9999px;
+  --saku-glass-blur: 20px;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #0E1109;
+    color: #ffffff;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+}
+
+/* Fast animation preference */
+[data-animation="fast"] *,
+[data-animation="fast"] *::before,
+[data-animation="fast"] *::after {
+  transition-duration: 90ms !important;
+}
+
+/* Safe area helpers for mobile / future Capacitor Android shell */
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top, 0px), 14px);
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 16px);
+}
+
+/* Hide scrollbars cleanly for horizontal carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Continuous market ticker animation */
+@keyframes ticker-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ticker-rail {
+  contain: layout style paint;
+}
+
+.animate-ticker {
+  animation: ticker-marquee 32s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.animate-ticker:hover {
+  animation-play-state: paused;
+}
+
+/* Skip offscreen layout & paint for large scrollable card galleries */
+.cv-gallery-tile {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 136px;
+}
+
+@keyframes saku-shimmer-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.saku-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  background-size: 200% 100%;
+  animation: saku-shimmer-sweep 1.45s ease-in-out infinite;
+}
+
+.saku-shimmer-light {
+  background-image: linear-gradient(
+    90deg,
+    rgba(17, 20, 12, 0.06) 0%,
+    rgba(17, 20, 12, 0.13) 50%,
+    rgba(17, 20, 12, 0.06) 100%
+  );
+  background-size: 200% 100%;
+  animation: saku-shimmer-sweep 1.45s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ticker {
+    animation: none;
+    will-change: auto;
+  }
+
+  .saku-shimmer,
+  .saku-shimmer-light {
+    animation: none;
+  }
+}
+
+[data-animation="off"] .saku-shimmer,
+[data-animation="off"] .saku-shimmer-light {
+  animation: none;
+}
+
+/* Global corner roundness customization (preserves default when data-radius="rounded") */
+[data-radius]:not([data-radius="rounded"]) :is(
+  .rounded-t-\[30px\],
+  .rounded-t-\[32px\]
+):not(.saku-radius-keep) {
+  border-top-left-radius: var(--saku-radius-sheet);
+  border-top-right-radius: var(--saku-radius-sheet);
+}
+
+[data-radius]:not([data-radius="rounded"]) :is(
+  .rounded-3xl,
+  .rounded-2xl,
+  .rounded-\[20px\],
+  .rounded-\[22px\],
+  .rounded-\[24px\],
+  .rounded-\[26px\],
+  .rounded-\[28px\],
+  .rounded-\[30px\],
+  .rounded-\[32px\]
+):not(.saku-radius-keep) {
+  border-radius: var(--saku-radius-card);
+}
+
+[data-radius]:not([data-radius="rounded"]) :is(
+  .rounded-xl,
+  .rounded-\[14px\],
+  .rounded-\[16px\],
+  .rounded-\[18px\]
+):not(.saku-radius-keep) {
+  border-radius: var(--saku-radius-inner);
+}
+
+[data-radius="sharp"] :is(button, a, div)[class*="rounded-full"][class*="px-"]:not(.saku-radius-keep),
+[data-radius="sharp"] :is(button, a, div)[class*="rounded-full"][class*="w-full"]:not(.saku-radius-keep),
+[data-radius="sharp"] :is(button, a, div)[class*="rounded-full"][class*="p-1"]:not(.saku-radius-keep),
+[data-radius="balanced"] :is(button, a, div)[class*="rounded-full"][class*="px-"]:not(.saku-radius-keep),
+[data-radius="balanced"] :is(button, a, div)[class*="rounded-full"][class*="w-full"]:not(.saku-radius-keep),
+[data-radius="balanced"] :is(button, a, div)[class*="rounded-full"][class*="p-1"]:not(.saku-radius-keep) {
+  border-radius: var(--saku-radius-control);
+}
+
+/* Ambient glow & card motif toggles */
+[data-ambient-glow="0"] .saku-ambient-backdrop {
+  opacity: 0 !important;
+}
+
+[data-card-motif="0"] .saku-card-motif {
+  opacity: 0 !important;
+}
+
+/* Layout density rhythm */
+[data-density="compact"] [data-testid="home-insight-carousel"] > button {
+  min-height: 112px;
+  padding: 0.8rem;
+}
+
+[data-density="spacious"] [data-testid="home-insight-carousel"] > button {
+  min-height: 140px;
+  padding: 1.15rem;
+}
+
+/* Optional Liquid Glass surface reflection on summary cards when enabled */
+[data-glass-surfaces="1"][data-theme="dark"] [data-testid="home-insight-carousel"] > button,
+[data-glass-surfaces="1"][data-theme="duotone"] [data-testid="home-insight-carousel"] > button {
+  background-color: rgba(29, 32, 23, 0.74);
+  backdrop-filter: blur(var(--saku-glass-blur));
+  -webkit-backdrop-filter: blur(var(--saku-glass-blur));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 24px rgba(0, 0, 0, 0.24);
+}
+
+[data-glass-surfaces="1"][data-theme="light"] [data-testid="home-insight-carousel"] > button {
+  background-color: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(var(--saku-glass-blur));
+  -webkit-backdrop-filter: blur(var(--saku-glass-blur));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 20px rgba(14, 17, 9, 0.08);
+}

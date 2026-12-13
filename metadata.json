@@ -1,0 +1,6 @@
+{
+  "name": "Saku",
+  "description": "Aplikasi manajemen keuangan pribadi mobile-first yang modern, bersih, dan intuitif untuk mencatat transaksi, memantau anggaran, dan mengelola dompet.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

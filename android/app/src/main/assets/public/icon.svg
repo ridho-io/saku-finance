@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#000000" />
+  <!-- Neon-lime top card slip peeking above wallet -->
+  <path
+    d="M161 196C174 166 202 148 238 144L296 136C312 134 321 144 323 158L326 174L161 196Z"
+    fill="#D2FC2B"
+  />
+  <!-- Two neon-lime sparkle strokes top-right -->
+  <rect x="364" y="122" width="18" height="46" rx="9" transform="rotate(28 364 122)" fill="#D2FC2B" />
+  <rect x="404" y="148" width="18" height="46" rx="9" transform="rotate(52 404 148)" fill="#D2FC2B" />
+  <!-- White rounded S-shaped pocket body -->
+  <path
+    d="M352 212C352 190 335 174 313 176L164 196C136 200 116 222 116 248C116 274 137 291 164 294L242 303C251 304 252 313 242 314L150 301C130 298 118 311 118 331C118 362 143 386 178 386H306C334 386 356 364 356 336V322H334C307 322 288 303 288 279C288 255 307 236 334 236H352V212Z"
+    fill="#FFFFFF"
+  />
+  <!-- Clasp flap & neon-lime button -->
+  <rect x="298" y="244" width="74" height="70" rx="28" fill="#FFFFFF" />
+  <circle cx="334" cy="279" r="14" fill="#D2FC2B" />
+</svg>

@@ -1,0 +1,483 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Minimal startup connectivity check doc (single non-PII sentinel)
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+
+    // Shared hardened primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && userId == request.auth.uid;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasValidTimestampsOnCreate() {
+      return incoming().createdAt == request.time && incoming().updatedAt == request.time;
+    }
+
+    function hasValidTimestampsOnUpdate() {
+      return incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+    }
+
+    function isStringBounded(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isFiniteNumber(val) {
+      return val is int || val is float;
+    }
+
+    function isValidStringArray(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // User Account validation (non-PII)
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'displayName', 'avatarInitial', 'longestStreak',
+        'streakDays', 'lastStreakDateYMD', 'monthlyBudget', 'pinnedBadges',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'displayName', 'avatarInitial', 'longestStreak',
+        'streakDays', 'lastStreakDateYMD', 'monthlyBudget', 'pinnedBadges',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId == userId &&
+      isValidId(data.ownerId) &&
+      isStringBounded(data.displayName, 1, 80) &&
+      isStringBounded(data.avatarInitial, 1, 4) &&
+      isFiniteNumber(data.longestStreak) && data.longestStreak >= 0 &&
+      isFiniteNumber(data.streakDays) && data.streakDays >= 1 &&
+      data.lastStreakDateYMD is string && data.lastStreakDateYMD.size() <= 10 &&
+      data.lastStreakDateYMD.matches('^(\\d{4}-\\d{2}-\\d{2})?$') &&
+      isFiniteNumber(data.monthlyBudget) && data.monthlyBudget >= 0 &&
+      isValidStringArray(data.pinnedBadges, 3);
+    }
+
+    // Private profile validation (PII + preferences)
+    function isValidPrivateProfile(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'email', 'settings', 'categoryBudgets', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'email', 'settings', 'categoryBudgets', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId == userId &&
+      isValidId(data.ownerId) &&
+      isStringBounded(data.email, 0, 160) &&
+      data.settings is map &&
+      data.settings.keys().size() <= 24 &&
+      data.categoryBudgets is map &&
+      data.categoryBudgets.keys().size() <= 40;
+    }
+
+    // Wallet validation
+    function isValidWallet(data, userId, walletId) {
+      return data.keys().hasAll([
+        'ownerId', 'id', 'name', 'shortName', 'type', 'balance',
+        'accentColor', 'cardGradient', 'textColor', 'emoji',
+        'monthlyIn', 'monthlyOut', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'id', 'name', 'shortName', 'type', 'balance',
+        'accentColor', 'cardGradient', 'textColor', 'emoji',
+        'monthlyIn', 'monthlyOut', 'cardNumberLast4', 'cardDesign',
+        'cardCustom', 'creditLimit', 'statementDay', 'dueDay',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId == userId &&
+      data.id == walletId &&
+      isValidId(data.id) &&
+      isStringBounded(data.name, 1, 80) &&
+      isStringBounded(data.shortName, 1, 32) &&
+      data.type in ['bank', 'ewallet', 'cash', 'card', 'credit'] &&
+      isFiniteNumber(data.balance) &&
+      isStringBounded(data.accentColor, 1, 24) &&
+      isStringBounded(data.cardGradient, 1, 300) &&
+      data.textColor in ['light', 'dark'] &&
+      isStringBounded(data.emoji, 1, 16) &&
+      isFiniteNumber(data.monthlyIn) &&
+      isFiniteNumber(data.monthlyOut) &&
+      (!('cardNumberLast4' in data) || isStringBounded(data.cardNumberLast4, 0, 8)) &&
+      (!('cardDesign' in data) || isStringBounded(data.cardDesign, 0, 32)) &&
+      (!('creditLimit' in data) || (isFiniteNumber(data.creditLimit) && data.creditLimit >= 0 && data.creditLimit <= 10000000000000)) &&
+      (!('statementDay' in data) || (data.statementDay is int && data.statementDay >= 1 && data.statementDay <= 31)) &&
+      (!('dueDay' in data) || (data.dueDay is int && data.dueDay >= 1 && data.dueDay <= 31)) &&
+      (!('cardCustom' in data) || (
+        data.cardCustom is map &&
+        data.cardCustom.keys().size() <= 16 &&
+        (!('customImage' in data.cardCustom) || (data.cardCustom.customImage is string && data.cardCustom.customImage.size() <= 350000))
+      ));
+    }
+
+    // Transaction validation
+    function isValidTransaction(data, userId, txId) {
+      return data.keys().hasAll([
+        'ownerId', 'id', 'title', 'amount', 'type', 'categoryId',
+        'categoryLabel', 'categoryEmoji', 'walletId', 'walletName',
+        'walletColor', 'dateISO', 'includeInReport', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'id', 'title', 'amount', 'type', 'categoryId',
+        'categoryLabel', 'categoryEmoji', 'walletId', 'walletName',
+        'walletColor', 'toWalletId', 'toWalletName', 'dateISO',
+        'note', 'includeInReport', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId == userId &&
+      data.id == txId &&
+      isValidId(data.id) &&
+      isStringBounded(data.title, 1, 140) &&
+      isFiniteNumber(data.amount) && data.amount > 0 &&
+      data.type in ['expense', 'income', 'transfer'] &&
+      isStringBounded(data.categoryId, 1, 48) &&
+      isStringBounded(data.categoryLabel, 1, 64) &&
+      isStringBounded(data.categoryEmoji, 1, 16) &&
+      isStringBounded(data.walletId, 1, 128) &&
+      isStringBounded(data.walletName, 1, 64) &&
+      isStringBounded(data.walletColor, 1, 24) &&
+      isStringBounded(data.dateISO, 10, 32) &&
+      data.includeInReport is bool &&
+      (!('toWalletId' in data) || isStringBounded(data.toWalletId, 0, 128)) &&
+      (!('toWalletName' in data) || isStringBounded(data.toWalletName, 0, 64)) &&
+      (!('note' in data) || isStringBounded(data.note, 0, 300));
+    }
+
+    // Recurring validation
+    function isValidRecurring(data, userId, itemId) {
+      return data.keys().hasAll([
+        'ownerId', 'id', 'title', 'amount', 'type', 'cycle',
+        'nextDueDateISO', 'categoryId', 'walletId', 'emoji',
+        'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'id', 'title', 'amount', 'type', 'cycle',
+        'nextDueDateISO', 'categoryId', 'walletId', 'emoji',
+        'isActive', 'autoLog', 'cardColor', 'kindTag',
+        'totalInstallments', 'paidInstallments', 'note',
+        'historyDates', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId == userId &&
+      data.id == itemId &&
+      isValidId(data.id) &&
+      isStringBounded(data.title, 1, 120) &&
+      isFiniteNumber(data.amount) && data.amount > 0 &&
+      data.type in ['expense', 'income'] &&
+      data.cycle in ['Bulanan', 'Akhir Bulan', 'Mingguan', 'Tahunan'] &&
+      isStringBounded(data.nextDueDateISO, 8, 16) &&
+      isStringBounded(data.categoryId, 1, 48) &&
+      isStringBounded(data.walletId, 1, 128) &&
+      isStringBounded(data.emoji, 1, 16) &&
+      data.isActive is bool &&
+      (!('autoLog' in data) || data.autoLog is bool) &&
+      (!('cardColor' in data) || isStringBounded(data.cardColor, 0, 24)) &&
+      (!('kindTag' in data) || data.kindTag in ['rutin', 'cicilan', 'pinjaman']) &&
+      (!('totalInstallments' in data) || isFiniteNumber(data.totalInstallments)) &&
+      (!('paidInstallments' in data) || isFiniteNumber(data.paidInstallments)) &&
+      (!('note' in data) || isStringBounded(data.note, 0, 240)) &&
+      (!('historyDates' in data) || isValidStringArray(data.historyDates, 24));
+    }
+
+    // Savings Goal validation
+    function isValidGoal(data, userId, goalId) {
+      return data.keys().hasAll([
+        'ownerId', 'id', 'title', 'emoji', 'targetAmount',
+        'currentAmount', 'deadlineLabel', 'accentColor', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'id', 'title', 'emoji', 'targetAmount',
+        'currentAmount', 'deadlineLabel', 'accentColor', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId == userId &&
+      data.id == goalId &&
+      isValidId(data.id) &&
+      isStringBounded(data.title, 1, 100) &&
+      isStringBounded(data.emoji, 1, 16) &&
+      isFiniteNumber(data.targetAmount) && data.targetAmount > 0 &&
+      isFiniteNumber(data.currentAmount) && data.currentAmount >= 0 &&
+      isStringBounded(data.deadlineLabel, 1, 48) &&
+      isStringBounded(data.accentColor, 1, 24);
+    }
+
+    // Debt validation
+    function isValidDebt(data, userId, debtId) {
+      return data.keys().hasAll([
+        'ownerId', 'id', 'person', 'kind', 'amount',
+        'dueDateLabel', 'isSettled', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'id', 'person', 'kind', 'amount',
+        'dueDateLabel', 'note', 'isSettled', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId == userId &&
+      data.id == debtId &&
+      isValidId(data.id) &&
+      isStringBounded(data.person, 1, 80) &&
+      data.kind in ['hutang', 'piutang'] &&
+      isFiniteNumber(data.amount) && data.amount > 0 &&
+      isStringBounded(data.dueDateLabel, 1, 48) &&
+      data.isSettled is bool &&
+      (!('note' in data) || isStringBounded(data.note, 0, 240));
+    }
+
+    // Asset validation
+    function isValidAsset(data, userId, assetId) {
+      return data.keys().hasAll([
+        'ownerId', 'id', 'name', 'category', 'emoji',
+        'purchaseValue', 'currentValue', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'id', 'name', 'category', 'emoji',
+        'purchaseValue', 'currentValue', 'acquiredDateISO',
+        'quantityLabel', 'note', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId == userId &&
+      data.id == assetId &&
+      isValidId(data.id) &&
+      isStringBounded(data.name, 1, 120) &&
+      data.category in ['gold', 'investment', 'deposit', 'property', 'vehicle', 'crypto', 'collectible'] &&
+      isStringBounded(data.emoji, 1, 16) &&
+      isFiniteNumber(data.purchaseValue) && data.purchaseValue >= 0 &&
+      isFiniteNumber(data.currentValue) && data.currentValue >= 0 &&
+      (!('acquiredDateISO' in data) || isStringBounded(data.acquiredDateISO, 0, 16)) &&
+      (!('quantityLabel' in data) || isStringBounded(data.quantityLabel, 0, 48)) &&
+      (!('note' in data) || isStringBounded(data.note, 0, 240));
+    }
+
+    // Shortcut validation
+    function isValidShortcut(data, userId, shortcutId) {
+      return data.keys().hasAll([
+        'ownerId', 'id', 'label', 'emoji', 'action', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'id', 'label', 'emoji', 'action', 'preset', 'isCustom', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId == userId &&
+      data.id == shortcutId &&
+      isValidId(data.id) &&
+      isStringBounded(data.label, 1, 48) &&
+      isStringBounded(data.emoji, 1, 16) &&
+      isStringBounded(data.action, 1, 40) &&
+      (!('isCustom' in data) || data.isCustom is bool) &&
+      (!('preset' in data) || (data.preset is map && data.preset.keys().size() <= 10));
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        hasValidTimestampsOnCreate();
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        hasValidTimestampsOnUpdate() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'avatarInitial', 'longestStreak', 'streakDays',
+          'lastStreakDateYMD', 'monthlyBudget', 'pinnedBadges', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /private/profile {
+        allow get: if isValidId(userId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if false;
+        allow create: if isValidId(userId) && isOwner(userId) &&
+          isValidPrivateProfile(incoming(), userId) &&
+          hasValidTimestampsOnCreate() &&
+          existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isOwner(userId) &&
+          isValidPrivateProfile(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          hasValidTimestampsOnUpdate() &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'email', 'settings', 'categoryBudgets', 'updatedAt'
+          ]) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if false;
+      }
+
+      match /wallets/{walletId} {
+        allow get: if isValidId(userId) && isValidId(walletId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(walletId) && isOwner(userId) &&
+          isValidWallet(incoming(), userId, walletId) &&
+          hasValidTimestampsOnCreate() &&
+          existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(walletId) && isOwner(userId) &&
+          isValidWallet(incoming(), userId, walletId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          hasValidTimestampsOnUpdate() &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'shortName', 'type', 'balance', 'accentColor', 'cardGradient',
+            'textColor', 'emoji', 'monthlyIn', 'monthlyOut', 'cardNumberLast4',
+            'cardDesign', 'cardCustom', 'creditLimit', 'statementDay', 'dueDay', 'updatedAt'
+          ]) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId) && isValidId(walletId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      match /transactions/{txId} {
+        allow get: if isValidId(userId) && isValidId(txId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(txId) && isOwner(userId) &&
+          isValidTransaction(incoming(), userId, txId) &&
+          hasValidTimestampsOnCreate() &&
+          existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(txId) && isOwner(userId) &&
+          isValidTransaction(incoming(), userId, txId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          hasValidTimestampsOnUpdate() &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'amount', 'type', 'categoryId', 'categoryLabel', 'categoryEmoji',
+            'walletId', 'walletName', 'walletColor', 'toWalletId', 'toWalletName',
+            'dateISO', 'note', 'includeInReport', 'updatedAt'
+          ]) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId) && isValidId(txId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      match /recurring/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(itemId) && isOwner(userId) &&
+          isValidRecurring(incoming(), userId, itemId) &&
+          hasValidTimestampsOnCreate() &&
+          existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(itemId) && isOwner(userId) &&
+          isValidRecurring(incoming(), userId, itemId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          hasValidTimestampsOnUpdate() &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'amount', 'type', 'cycle', 'nextDueDateISO', 'categoryId',
+            'walletId', 'emoji', 'isActive', 'autoLog', 'cardColor', 'kindTag',
+            'totalInstallments', 'paidInstallments', 'note', 'historyDates', 'updatedAt'
+          ]) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId) && isValidId(itemId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      match /goals/{goalId} {
+        allow get: if isValidId(userId) && isValidId(goalId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(goalId) && isOwner(userId) &&
+          isValidGoal(incoming(), userId, goalId) &&
+          hasValidTimestampsOnCreate() &&
+          existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(goalId) && isOwner(userId) &&
+          isValidGoal(incoming(), userId, goalId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          hasValidTimestampsOnUpdate() &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'emoji', 'targetAmount', 'currentAmount',
+            'deadlineLabel', 'accentColor', 'updatedAt'
+          ]) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId) && isValidId(goalId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      match /debts/{debtId} {
+        allow get: if isValidId(userId) && isValidId(debtId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(debtId) && isOwner(userId) &&
+          isValidDebt(incoming(), userId, debtId) &&
+          hasValidTimestampsOnCreate() &&
+          existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(debtId) && isOwner(userId) &&
+          isValidDebt(incoming(), userId, debtId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          hasValidTimestampsOnUpdate() &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'person', 'kind', 'amount', 'dueDateLabel', 'note', 'isSettled', 'updatedAt'
+          ]) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId) && isValidId(debtId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      match /assets/{assetId} {
+        allow get: if isValidId(userId) && isValidId(assetId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(assetId) && isOwner(userId) &&
+          isValidAsset(incoming(), userId, assetId) &&
+          hasValidTimestampsOnCreate() &&
+          existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(assetId) && isOwner(userId) &&
+          isValidAsset(incoming(), userId, assetId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          hasValidTimestampsOnUpdate() &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'category', 'emoji', 'purchaseValue', 'currentValue',
+            'acquiredDateISO', 'quantityLabel', 'note', 'updatedAt'
+          ]) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId) && isValidId(assetId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      match /shortcuts/{shortcutId} {
+        allow get: if isValidId(userId) && isValidId(shortcutId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(shortcutId) && isOwner(userId) &&
+          isValidShortcut(incoming(), userId, shortcutId) &&
+          hasValidTimestampsOnCreate() &&
+          existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(shortcutId) && isOwner(userId) &&
+          isValidShortcut(incoming(), userId, shortcutId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          hasValidTimestampsOnUpdate() &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'label', 'emoji', 'action', 'preset', 'isCustom', 'updatedAt'
+          ]) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId) && isValidId(shortcutId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+    }
+  }
+}
