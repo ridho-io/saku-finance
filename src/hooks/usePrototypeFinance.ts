@@ -143,6 +143,65 @@ function clearLegacyFinanceStorage() {
   }
 }
 
+function formatCloudResolveError(
+  err: unknown,
+  language: AppSettings['language'],
+  isBind = false
+): string {
+  let detail = err instanceof Error ? err.message : String(err ?? '');
+  const errCode =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code?: unknown }).code ?? '')
+      : '';
+
+  if (detail.trim().startsWith('{')) {
+    try {
+      const parsed = JSON.parse(detail) as { error?: unknown };
+      if (typeof parsed.error === 'string' && parsed.error.trim()) {
+        detail = parsed.error.trim();
+      }
+    } catch {
+      // keep raw message
+    }
+  }
+
+  const combined = `${errCode} ${detail}`.trim();
+  const isEn = language === 'English';
+
+  if (/referer|http-blocked|api[_-]?key/i.test(combined)) {
+    return isEn
+      ? 'Firebase API Key is blocked for this domain. Allow your Vercel domain in Google Cloud Console API Key HTTP referrers.'
+      : 'Akses API Key Firebase diblokir untuk domain ini. Tambahkan domain Vercel-mu di HTTP Referrers API Key pada Google Cloud Console.';
+  }
+
+  if (/permission[_-]?denied|missing or insufficient permissions|email_verified/i.test(combined)) {
+    return isEn
+      ? 'Firestore permission denied. Make sure this domain is listed in Firebase Authorized Domains and your Google account is verified.'
+      : 'Izin akses Firestore ditolak (permission-denied). Pastikan domain terdaftar di Firebase Authorized Domains dan akun Google terverifikasi.';
+  }
+
+  if (/offline|unavailable|failed to get document|network|timeout|deadline-exceeded/i.test(combined)) {
+    return isEn
+      ? 'Could not reach Firestore (network/offline). Check your internet connection and tap Try Again.'
+      : 'Koneksi ke Firestore terganggu atau offline. Periksa jaringan internetmu lalu ketuk Coba Lagi.';
+  }
+
+  const sanitizedSnippet = detail
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]')
+    .slice(0, 90)
+    .trim();
+
+  if (isBind) {
+    return isEn
+      ? `Failed to sync your local data to Google${sanitizedSnippet ? ` (${sanitizedSnippet})` : ''}. Please try again.`
+      : `Gagal menautkan data lokal ke akun Google${sanitizedSnippet ? ` (${sanitizedSnippet})` : ''}. Silakan coba lagi.`;
+  }
+
+  return isEn
+    ? `Could not load your Saku cloud data${sanitizedSnippet ? ` (${sanitizedSnippet})` : ''}. Please try again.`
+    : `Gagal memeriksa data akun Saku di cloud${sanitizedSnippet ? ` (${sanitizedSnippet})` : ''}. Silakan coba lagi.`;
+}
+
 function readStorageFlag(key: string): boolean {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return false;
@@ -975,9 +1034,11 @@ export function usePrototypeFinance() {
                 setCloudSyncStatus('error');
                 if (!hasWarmCache) {
                   setCloudResolveError(
-                    settings.language === 'English'
-                      ? 'Could not load your Saku cloud data. Please try again.'
-                      : 'Gagal memeriksa data akun Saku di cloud. Silakan coba lagi.'
+                    formatCloudResolveError(
+                      err,
+                      latestCloudPayloadRef.current.settings.language,
+                      false
+                    )
                   );
                 }
               }
@@ -1090,9 +1151,11 @@ export function usePrototypeFinance() {
               setIsResolvingCloudAuth(false);
               setCloudSyncStatus('error');
               setCloudResolveError(
-                settings.language === 'English'
-                  ? 'Failed to sync your local data to Google. Please try again.'
-                  : 'Gagal menautkan data lokal ke akun Google. Silakan coba lagi.'
+                formatCloudResolveError(
+                  err,
+                  latestCloudPayloadRef.current.settings.language,
+                  true
+                )
               );
             }
           });

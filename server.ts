@@ -11,7 +11,7 @@ import {
   handleParseTransaction,
   handleScanReceipt,
   handleTranscribeAndParse,
-} from './api/_lib/aiHandlers';
+} from './api/_lib/aiHandlers.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

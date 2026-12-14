@@ -1,6 +1,6 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import type { Content, FunctionDeclaration, GenerateContentResponse, Part } from '@google/genai';
-import { buildMarketRatesFromFeeds, type LiveMarketRatesPayload } from '../../src/utils/marketRates';
+import { buildMarketRatesFromFeeds, type LiveMarketRatesPayload } from './marketRates.js';
 
 export interface ApiRequestLike {
   method?: string;
@@ -21,6 +21,7 @@ let transcribeModelUnavailable = false;
 
 const TEXT_MODEL = 'gemini-3.5-flash-lite';
 const FALLBACK_TEXT_MODEL = 'gemini-4-hydrogen';
+const LAST_RESORT_TEXT_MODEL = 'gemini-2.5-flash';
 const TRANSCRIBE_MODEL = 'gemini-3.5-transcribe';
 
 export function applyApiCors(req: ApiRequestLike, res: ApiResponseLike): boolean {
@@ -125,7 +126,7 @@ function getGeminiClient(): GoogleGenAI {
   return new GoogleGenAI({
     apiKey,
     httpOptions: {
-      timeout: 10000,
+      timeout: 25000,
       headers: {
         'User-Agent': 'aistudio-build',
       },
@@ -235,7 +236,16 @@ async function generateTextWithFallback(
     return await ai.models.generateContent(buildModelParams(TEXT_MODEL, buildParams));
   } catch (err) {
     if (isTransientError(err) || isModelUnsupportedError(err)) {
-      return await ai.models.generateContent(buildModelParams(FALLBACK_TEXT_MODEL, buildParams));
+      try {
+        return await ai.models.generateContent(buildModelParams(FALLBACK_TEXT_MODEL, buildParams));
+      } catch (fallbackErr) {
+        if (isModelUnsupportedError(fallbackErr)) {
+          return await ai.models.generateContent(
+            buildModelParams(LAST_RESORT_TEXT_MODEL, buildParams)
+          );
+        }
+        throw fallbackErr;
+      }
     }
     throw err;
   }

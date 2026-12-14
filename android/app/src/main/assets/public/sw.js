@@ -93,7 +93,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "ebbed41c6a9e3937d47b9355c7ecd67b"
   }, {
     "url": "index.html",
-    "revision": "8dd8cb8169700d59d544f39955a56e6d"
+    "revision": "e68cbe031c4fbf6202e089620c094dd7"
   }, {
     "url": "icon.svg",
     "revision": "420b09b02b6acfd74c61b7a66cdcc33b"
@@ -101,7 +101,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "apple-touch-icon.png",
     "revision": "72df1f615c4cfa2322b69cff81889aff"
   }, {
-    "url": "assets/widgets-D-ztcKel.js",
+    "url": "assets/widgets-DKvyeenp.js",
     "revision": null
   }, {
     "url": "assets/vendor-react-jqouxtDX.js",
@@ -131,7 +131,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/mockFinance-CPiB3mR8.js",
     "revision": null
   }, {
-    "url": "assets/index-DYi2p_XS.js",
+    "url": "assets/index-DzEsGNzj.js",
     "revision": null
   }, {
     "url": "assets/index-CblhMUuF.css",
@@ -146,46 +146,46 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/datePicker-BFltU7y8.js",
     "revision": null
   }, {
-    "url": "assets/WidgetsModal-BBhM6rUX.js",
+    "url": "assets/WidgetsModal-CHMKDRjN.js",
     "revision": null
   }, {
-    "url": "assets/WalletFormModal-_Be8Mja-.js",
+    "url": "assets/WalletFormModal-DOAYrlG8.js",
     "revision": null
   }, {
-    "url": "assets/TransactionFormModal-Ckxq1zN-.js",
+    "url": "assets/TransactionFormModal-CV63U6ya.js",
     "revision": null
   }, {
-    "url": "assets/TransactionDetailModal-vkF7qGdk.js",
+    "url": "assets/TransactionDetailModal-CZNSk934.js",
     "revision": null
   }, {
-    "url": "assets/TargetsView-Byik5SQH.js",
+    "url": "assets/TargetsView--89SFeds.js",
     "revision": null
   }, {
-    "url": "assets/SubscriptionsView-Cy4BaH_7.js",
+    "url": "assets/SubscriptionsView-BNW0e8hf.js",
     "revision": null
   }, {
-    "url": "assets/StreakModal-DpCgpKkt.js",
+    "url": "assets/StreakModal-D3He7P-i.js",
     "revision": null
   }, {
-    "url": "assets/SplitBillModal-CISBNw3-.js",
+    "url": "assets/SplitBillModal-GTxApNwK.js",
     "revision": null
   }, {
-    "url": "assets/ShortcutManagerModal-CrWzqOOT.js",
+    "url": "assets/ShortcutManagerModal-Cple88CO.js",
     "revision": null
   }, {
-    "url": "assets/ShareReportModal-eQD6nzjm.js",
+    "url": "assets/ShareReportModal-BXwSJf42.js",
     "revision": null
   }, {
-    "url": "assets/SettingsView-BFm6gwT8.js",
+    "url": "assets/SettingsView-CtX955-a.js",
     "revision": null
   }, {
-    "url": "assets/SettingsFullModalShell-a3DbFJVM.js",
+    "url": "assets/SettingsFullModalShell-CzAhHAAO.js",
     "revision": null
   }, {
-    "url": "assets/SavvyChatModal-BrxG67bJ.js",
+    "url": "assets/SavvyChatModal-IeuuaJTs.js",
     "revision": null
   }, {
-    "url": "assets/ProfileView-CaHJBoSn.js",
+    "url": "assets/ProfileView-BCDKqaKQ.js",
     "revision": null
   }, {
     "url": "assets/PixelDragonMascot-DebQ_d9y.js",
@@ -194,58 +194,58 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/PatternPad-B3BtKT-u.js",
     "revision": null
   }, {
-    "url": "assets/OnboardingScreen-BNVNAiuA.js",
+    "url": "assets/OnboardingScreen-BbRGb8LO.js",
     "revision": null
   }, {
-    "url": "assets/NotificationsInboxModal-BvXVvYgW.js",
+    "url": "assets/NotificationsInboxModal-C2vK3But.js",
     "revision": null
   }, {
-    "url": "assets/NotificationSettingsModal-D3fPLYXn.js",
+    "url": "assets/NotificationSettingsModal-CR-29Q1b.js",
     "revision": null
   }, {
-    "url": "assets/NotificationCaptureModal-CB0b1MSR.js",
+    "url": "assets/NotificationCaptureModal-BJhETHR5.js",
     "revision": null
   }, {
-    "url": "assets/MoreView-BV2qskTS.js",
+    "url": "assets/MoreView-D6PPVzKy.js",
     "revision": null
   }, {
-    "url": "assets/MoreFeatureFrame--GeauKnG.js",
+    "url": "assets/MoreFeatureFrame-BxzwN44b.js",
     "revision": null
   }, {
-    "url": "assets/LoginScreen-w5zVk2eR.js",
+    "url": "assets/LoginScreen-CvLPY7ad.js",
     "revision": null
   }, {
     "url": "assets/EmptyAccountSetupModal-C8isq-85.js",
     "revision": null
   }, {
-    "url": "assets/EmoneyScanModal-BVJO0BqX.js",
+    "url": "assets/EmoneyScanModal-jf0bWATe.js",
     "revision": null
   }, {
-    "url": "assets/DebtsView-yJsZgsmS.js",
+    "url": "assets/DebtsView-D56_HZ0h.js",
     "revision": null
   }, {
-    "url": "assets/CardPhotoCropModal-C26FhV4S.js",
+    "url": "assets/CardPhotoCropModal-C-n2mHhz.js",
     "revision": null
   }, {
-    "url": "assets/CardDesignPickerModal-C3-2gjNG.js",
+    "url": "assets/CardDesignPickerModal-DtCa-tE7.js",
     "revision": null
   }, {
-    "url": "assets/CalendarView-B8nRDvhj.js",
+    "url": "assets/CalendarView-I33UFV7H.js",
     "revision": null
   }, {
-    "url": "assets/BudgetingView-o_QC3jyO.js",
+    "url": "assets/BudgetingView-CH96yPvM.js",
     "revision": null
   }, {
-    "url": "assets/BottomSelectModal-CR-sY7VB.js",
+    "url": "assets/BottomSelectModal-DXZ7GHU1.js",
     "revision": null
   }, {
-    "url": "assets/BiometricLockScreen-ByXvIEOn.js",
+    "url": "assets/BiometricLockScreen-BYBC92TA.js",
     "revision": null
   }, {
-    "url": "assets/AssetsView-CX_pjXTe.js",
+    "url": "assets/AssetsView-MwCCB7gA.js",
     "revision": null
   }, {
-    "url": "assets/AnalyticsView-DdpW_AZk.js",
+    "url": "assets/AnalyticsView-D6rKHJXd.js",
     "revision": null
   }, {
     "url": "assets/AccountBindModal-BNFKFm37.js",
